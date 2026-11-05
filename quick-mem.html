@@ -16,38 +16,56 @@
 <body>
 
 <h1>Politique de confidentialité — Quick MEM</h1>
-<p class="date">Dernière mise à jour : 10 juin 2026</p>
+<p class="date">Dernière mise à jour : 3 novembre 2026</p>
 
 <p>Quick MEM est une application destinée aux techniciens en CVC (chauffage,
 ventilation, climatisation) pour produire des fiches de vérification et de
 mise en service d'équipements. Cette politique décrit comment l'application
-traite vos données. En résumé : <strong>vos données restent sur votre
-appareil ; nous ne collectons rien.</strong></p>
+traite vos données. En résumé : <strong>vos fiches restent sur votre
+appareil ; le développeur ne reçoit que les renseignements nécessaires pour
+autoriser votre appareil.</strong> Aucune publicité, aucun outil d'analyse
+(analytics), aucun pistage, et aucune donnée n'est vendue.</p>
 
-<h2>Aucune collecte de données</h2>
-<p>Quick MEM ne requiert aucun compte, ne contient aucun outil d'analyse
-(analytics), aucune publicité et aucun pistage. Le développeur ne reçoit,
-ne stocke et ne vend aucune donnée des utilisateurs.</p>
+<h2>Demande d'accès (renseignements transmis au développeur)</h2>
+<p>Pour utiliser l'application, chaque appareil doit être autorisé. À la
+première ouverture, vous remplissez une demande d'accès : <strong>prénom,
+nom, compagnie et numéro de téléphone</strong>. Ces renseignements, avec un
+identifiant d'appareil généré par l'application, l'état de la demande
+(en attente, approuvée, refusée) et le compteur d'analyses gratuites, sont
+enregistrés dans une base de données Google Firebase (Cloud Firestore)
+gérée par le développeur. Ils servent uniquement à approuver ou désactiver
+l'accès et à gérer le quota d'analyses. Ils ne sont ni vendus, ni partagés,
+ni utilisés à d'autres fins. Le traitement par Google est régi par les
+<a href="https://firebase.google.com/support/privacy">conditions de
+confidentialité de Firebase</a>.</p>
 
 <h2>Données stockées sur votre appareil</h2>
 <p>Les fiches de mise en service, les photos de plaques signalétiques, les
-rapports PDF importés, les coordonnées d'entrepreneurs que vous saisissez et
-vos clés API sont enregistrés uniquement sur votre appareil. Ils ne quittent
-votre appareil que lorsque vous partagez vous-même un rapport PDF (par
-courriel, AirDrop, etc.).</p>
+rapports PDF importés, les lectures de sondes, les coordonnées
+d'entrepreneurs que vous saisissez et vos clés API sont enregistrés sur
+votre appareil. Si iCloud est activé sur votre appareil, une copie de vos
+fiches et vos clés API (trousseau iCloud) peuvent être synchronisées dans
+<strong>votre propre compte iCloud</strong> ; le développeur n'y a pas accès.
+Vos fiches ne quittent autrement votre appareil que lorsque vous partagez
+vous-même un rapport PDF ou un fichier de sauvegarde (courriel, AirDrop,
+etc.).</p>
 
-<h2>Analyse cloud optionnelle (votre propre clé API)</h2>
-<p>L'application offre une analyse optionnelle des photos de plaques
-signalétiques par des services d'intelligence artificielle (par exemple
-Anthropic ou un fournisseur compatible via OpenRouter). Cette fonction
-n'est active que si vous fournissez votre propre clé API. Lorsque vous
-l'utilisez, la photo de la plaque (ou la zone que vous recadrez) est
-transmise directement de votre appareil au fournisseur que vous avez
-configuré, sans transiter par nos serveurs — nous n'en avons d'ailleurs
-aucun. Ces transmissions sont régies par les politiques de confidentialité
-du fournisseur choisi (par exemple
-<a href="https://www.anthropic.com/legal/privacy">Anthropic</a> ou
-<a href="https://openrouter.ai/privacy">OpenRouter</a>). Sans clé API,
+<h2>Analyse cloud des plaques signalétiques (optionnelle)</h2>
+<p>Vous pouvez faire analyser la photo d'une plaque (ou la zone que vous
+recadrez) par un service d'intelligence artificielle :</p>
+<ul>
+<li><strong>Analyses gratuites incluses</strong> : la photo est envoyée à
+une fonction infonuagique du développeur (Google Cloud Functions), qui la
+transmet au fournisseur <a href="https://openrouter.ai/privacy">OpenRouter</a>
+pour analyse et vous renvoie le résultat. La photo n'est pas conservée par
+le développeur ; seul le nombre d'analyses utilisées est compté.</li>
+<li><strong>Votre propre clé API</strong> (Anthropic ou OpenRouter) : la photo
+est envoyée directement de votre appareil au fournisseur choisi, sans
+passer par le développeur.</li>
+</ul>
+<p>Ces transmissions sont aussi régies par la politique du fournisseur
+(<a href="https://www.anthropic.com/legal/privacy">Anthropic</a>,
+<a href="https://openrouter.ai/privacy">OpenRouter</a>). Sans analyse cloud,
 l'analyse locale sur l'appareil et la saisie manuelle fonctionnent
 normalement.</p>
 
@@ -56,15 +74,19 @@ normalement.</p>
 <strong>Photothèque (ajout seulement)</strong> : si vous le permettez, une
 copie des photos prises dans l'app est ajoutée à votre photothèque.
 <strong>Microphone et reconnaissance vocale</strong> : dicter les relevés
-électriques au lieu de les taper ; la reconnaissance vocale utilise le
-service de dictée d'Apple et est régie par la politique d'Apple. Chaque
-permission est demandée au premier usage et peut être révoquée dans les
-Réglages iOS.</p>
+au lieu de les taper ; la reconnaissance vocale utilise le service de dictée
+d'Apple. <strong>Bluetooth</strong> : lire vos sondes de mesure (Fieldpiece
+Job Link) en direct. <strong>Localisation (pendant l'utilisation, précision
+approximative au kilomètre)</strong> : obtenir la température extérieure
+auprès du service météo d'Apple (WeatherKit) ; la position n'est ni
+enregistrée ni transmise au développeur. Chaque permission est demandée au
+premier usage et peut être révoquée dans les Réglages iOS.</p>
 
 <h2>Vos droits</h2>
-<p>Comme toutes les données résident sur votre appareil, vous en avez le
-contrôle complet : supprimer une fiche dans l'app, ou supprimer
-l'application, efface définitivement les données correspondantes.</p>
+<p>Supprimer une fiche dans l'app, ou supprimer l'application, efface les
+données correspondantes de votre appareil. Pour faire supprimer votre
+demande d'accès (nom, compagnie, téléphone) de la base de données du
+développeur, écrivez à l'adresse ci-dessous.</p>
 
 <h2>Contact</h2>
 <p>Pour toute question concernant cette politique :
@@ -73,17 +95,31 @@ l'application, efface définitivement les données correspondantes.</p>
 <hr>
 
 <h1>Privacy Policy — Quick MEM (English summary)</h1>
+<p class="date">Last updated: November 3, 2026</p>
 <p>Quick MEM is an app for HVAC technicians to produce equipment
-commissioning reports. <strong>All data stays on your device; we collect
-nothing.</strong> No account, no analytics, no ads, no tracking, no
-developer servers. Reports, photos and API keys are stored locally and only
-leave the device when you share a PDF yourself, or when you use the
-optional cloud nameplate analysis — in which case the photo is sent
-directly to the AI provider you configured with your own API key (subject
-to that provider's privacy policy). Camera, photo-library-add, microphone
-and speech-recognition permissions are each requested at first use and can
-be revoked in iOS Settings. Deleting the app permanently deletes its data.
-Contact: <a href="mailto:fbelanger2539@gmail.com">fbelanger2539@gmail.com</a></p>
+commissioning reports. No ads, no analytics, no tracking, and no data is
+sold.</p>
+<p><strong>Access request:</strong> each device must be approved. Your first
+name, last name, company, phone number, an app-generated device identifier,
+the request status and your free-analysis counter are stored in a Google
+Firebase (Cloud Firestore) database run by the developer, used only to
+approve access and manage the analysis quota.</p>
+<p><strong>On your device:</strong> reports, nameplate photos, imported PDFs,
+probe readings, contractor details and API keys are stored locally, and may
+sync to your own iCloud account if iCloud is enabled (the developer has no
+access). They otherwise leave the device only when you share a PDF or backup
+file yourself.</p>
+<p><strong>Optional cloud nameplate analysis:</strong> with the included free
+analyses, the photo is sent to the developer's Google Cloud Function, which
+forwards it to OpenRouter and returns the result; the photo is not kept by
+the developer. With your own API key, the photo goes directly to the provider
+you chose (Anthropic or OpenRouter).</p>
+<p><strong>Permissions:</strong> camera, photo-library-add, microphone and
+speech recognition (dictation), Bluetooth (measurement probes), and
+approximate location while in use (outdoor temperature via Apple WeatherKit;
+location is not stored or sent to the developer). To have your access request
+deleted, contact
+<a href="mailto:fbelanger2539@gmail.com">fbelanger2539@gmail.com</a>.</p>
 
 </body>
 </html>
