@@ -1,0 +1,16 @@
+{
+  "name": "Fléchettes",
+  "short_name": "Fléchettes",
+  "description": "Pointage de fléchettes 301 et 501, sans pub et sans compte.",
+  "lang": "fr-CA",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d7a45",
+  "theme_color": "#f2f2f7",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

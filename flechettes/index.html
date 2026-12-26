@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fléchettes</title>
+<meta name="description" content="Pointage de fléchettes 301 et 501, sans pub et sans compte.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fléchettes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-192.png">
+<style>
+:root {
+  color-scheme: light dark;
+  --fond: #f2f2f7; --carte: #fff; --creux: #e9e9ee; --texte: #000; --gris: #6b6b70; --ligne: #d8d8dc;
+  --vert: #0d7a45; --rouge: #cc2126; --touche: #d6d6da;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --fond: #000; --carte: #1c1c1e; --creux: #2c2c2e; --texte: #fff; --gris: #a0a0a6; --ligne: #38383a;
+    --vert: #1f9d5d; --rouge: #ff5a52; --touche: #3a3a3c; }
+}
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { font: 17px/1.3 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; background: var(--fond); color: var(--texte);
+  font-variant-numeric: tabular-nums; overscroll-behavior: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation;
+  -webkit-user-select: none; user-select: none; }
+button:active { opacity: .55; }
+button:disabled { opacity: .35; cursor: default; }
+:focus-visible { outline: 3px solid var(--vert); outline-offset: 2px; }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+
+/* Accueil */
+#accueil { max-width: 620px; margin: auto; padding: calc(env(safe-area-inset-top) + 24px) 16px calc(env(safe-area-inset-bottom) + 100px); }
+h1 { font-size: 34px; margin-bottom: 12px; }
+h2 { font-size: 15px; font-weight: 600; color: var(--gris); margin: 22px 16px 7px; }
+.liste { background: var(--carte); border-radius: 22px; overflow: hidden; }
+.rang { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 16px; width: 100%; text-align: left; }
+.rang + .rang { border-top: 1px solid var(--ligne); }
+.rang > span:first-child { flex: 1; }
+.rang input[type=text] { flex: 1; min-width: 0; font: inherit; color: inherit; background: none; border: 0; padding: 8px 0; outline-offset: 0; }
+.rang small, .note { color: var(--gris); font-size: 14px; }
+.note { margin: 8px 16px 0; }
+.icone { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--gris); flex: none; }
+.vert { color: var(--vert); font-weight: 600; }
+.segments { display: flex; background: var(--creux); border-radius: 99px; padding: 3px; width: 100%; }
+.segments button { flex: 1; padding: 8px; border-radius: 99px; font-size: 15px; font-weight: 600; }
+.segments [aria-pressed=true] { background: var(--carte); box-shadow: 0 1px 4px #0003; }
+@media (prefers-color-scheme: dark) { .segments [aria-pressed=true] { background: #636366; } }
+input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 60px; height: 30px; border-radius: 99px; background: var(--touche);
+  position: relative; transition: background .2s; flex: none; cursor: pointer; }
+input[type=checkbox]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 34px; height: 26px; border-radius: 99px; background: #fff; transition: transform .2s; }
+input[type=checkbox]:checked { background: #34c759; }
+input[type=checkbox]:checked::after { transform: translateX(22px); }
+.pas { display: flex; background: var(--creux); border-radius: 99px; }
+.pas button { width: 48px; height: 36px; font-size: 22px; line-height: 1; }
+.gros { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; border-radius: 99px; background: var(--creux); font-weight: 600; }
+.plein { background: var(--vert); color: #fff; }
+.bas { position: fixed; inset: auto 0 0; padding: 12px 16px calc(env(safe-area-inset-bottom) + 14px); background: var(--fond); }
+.bas > * { max-width: 588px; margin: auto; }
+
+/* Partie */
+#partie { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--carte); overflow: hidden;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 8px) env(safe-area-inset-left); }
+#partie header { display: flex; align-items: center; padding: 4px 8px; }
+#partie header strong { flex: 1; text-align: center; }
+#partie header .icone { color: inherit; }
+#corps { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 9px; padding: 0 16px; }
+#marqueur { display: grid; gap: 8px; }
+.joueur { position: relative; background: var(--creux); border-radius: 14px; padding: 7px 6px; text-align: center; min-width: 0; }
+.joueur.actif { background: #0d7a45; color: #fff; }
+.joueur div { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.joueur b { display: block; font: 700 44px/1.1 ui-rounded, -apple-system, system-ui, sans-serif; }
+.joueur small { font-size: 12px; }
+.joueur em { position: absolute; right: 5px; bottom: 5px; min-width: 20px; padding: 1px 5px; border-radius: 99px; background: #e0a800; color: #000; font: 700 13px/1.35 -apple-system, system-ui, sans-serif; }
+.serre .joueur { padding: 5px; }
+.serre .joueur b { font-size: 27px; }
+.serre .joueur div { font-size: 13px; }
+.serre .joueur small { display: none; }
+#tour { display: flex; gap: 8px; font-weight: 600; margin-bottom: 5px; }
+#tour span { flex: 1; background: var(--creux); border-radius: 8px; height: 34px; display: grid; place-items: center; }
+#tour span:last-child { background: none; justify-items: end; }
+#message { text-align: center; font-size: 15px; color: var(--gris); min-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#message.fin { color: var(--texte); font-weight: 700; }
+#message.brule { color: var(--rouge); font-weight: 600; }
+#saisie { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 9px; }
+#zoneCible { flex: 1; min-height: 0; margin: 0 -12px; display: grid; place-items: center; }
+#cible { touch-action: none; cursor: crosshair; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#loupe { position: fixed; left: 0; top: 0; width: 170px; height: 170px; pointer-events: none; z-index: 5; }
+#loupe canvas { width: 170px; height: 170px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 3px 14px #0008; background: #000; display: block; }
+#loupe b { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); font-size: 21px; white-space: nowrap; background: var(--carte);
+  padding: 5px 14px; border-radius: 99px; box-shadow: 0 1px 6px #0005; }
+#clavier { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+#affiche { text-align: center; }
+#affiche b { display: block; font: 700 38px/1.1 ui-rounded, -apple-system, system-ui, sans-serif; }
+#affiche small { font-size: 15px; color: var(--gris); }
+#affiche small.mal { color: var(--rouge); }
+#rapides { display: flex; gap: 8px; }
+#rapides button { flex: 1; min-height: 40px; border-radius: 99px; background: color-mix(in srgb, var(--vert) 18%, transparent); color: var(--vert); font-weight: 600; font-size: 16px; padding: 0; }
+@media (prefers-color-scheme: dark) { #rapides button { color: #5fd598; } }
+#touches { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 8px; flex: 1; min-height: 0; max-height: 330px; }
+#touches button { background: var(--touche); border-radius: 26px; font-size: 23px; font-weight: 600; display: grid; place-items: center; min-height: 0; }
+#touches .plein { background: var(--vert); }
+@media (orientation: landscape) {
+  #corps { flex-direction: row; gap: 20px; }
+  #corps > * { flex: 1; min-width: 0; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .joueur b { font-size: 34px; }
+  #touches button { font-size: 19px; border-radius: 14px; }
+  #rapides { display: none; }
+  #affiche { display: flex; justify-content: center; align-items: baseline; gap: 12px; }
+  #affiche b { font-size: 26px; }
+}
+
+/* Feuilles */
+dialog { border: 0; padding: 20px 16px calc(env(safe-area-inset-bottom) + 16px); width: 100%; max-width: 560px; max-height: 88vh; margin: auto auto 0;
+  border-radius: 28px 28px 0 0; background: var(--fond); color: var(--texte); overflow: auto; }
+@media (min-width: 620px) { dialog { margin: auto; border-radius: 28px; } }
+dialog::backdrop { background: #0007; }
+dialog h2 { font-size: 20px; color: var(--texte); text-align: center; margin: 0 8px 14px; text-wrap: balance; }
+dialog:focus { outline: none; }
+dialog h3 { font-size: 15px; color: var(--gris); margin: 18px 16px 7px; }
+dialog .rang { min-height: 42px; }
+.boutons { display: grid; gap: 10px; margin-top: 18px; }
+.boutons .gros { background: var(--carte); }
+.boutons .plein { background: var(--vert); }
+.boutons .danger { color: var(--rouge); }
+.trophee { display: grid; justify-items: center; gap: 4px; margin-bottom: 4px; }
+.trophee svg { width: 56px; height: 56px; color: #e0a800; stroke-width: 1.8; }
+.trophee b { font-size: 26px; }
+</style>
+</head>
+<body>
+
+<main id="accueil">
+  <h1>Fléchettes</h1>
+  <div class="liste" id="reprise" hidden>
+    <button class="rang" id="reprendre"><span><span class="vert">Reprendre la partie</span><br><small id="repriseInfo"></small></span></button>
+  </div>
+  <h2>Jeu</h2>
+  <div class="liste">
+    <div class="rang"><div class="segments" id="depart"><button data-v="301">301</button><button data-v="501">501</button></div></div>
+    <label class="rang"><span>Commencer sur un double</span><input type="checkbox" id="entreeDouble"></label>
+    <label class="rang"><span>Finir sur un double</span><input type="checkbox" id="sortieDouble"></label>
+    <div class="rang"><span>Manches pour gagner</span><span id="nbManches"></span>
+      <div class="pas"><button id="moins" aria-label="Moins de manches">−</button><button id="plus" aria-label="Plus de manches">+</button></div></div>
+  </div>
+  <h2>Joueurs</h2>
+  <div class="liste" id="joueurs"></div>
+  <p class="note">Le premier de la liste commence.</p>
+  <div class="liste" style="margin-top:22px">
+    <label class="rang"><span>Annoncer les points à voix haute</span><input type="checkbox" id="annonces"></label>
+  </div>
+  <p class="note" id="astuce" hidden></p>
+  <p class="note" style="text-align:center;margin-top:18px">Fléchettes web, version <span id="version"></span></p>
+  <div class="bas"><button class="gros plein" id="nouvelle">Nouvelle partie</button></div>
+</main>
+
+<main id="partie" hidden>
+  <header>
+    <button class="icone" id="retour" aria-label="Accueil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span class="icone"></span>
+    <strong id="titre"></strong>
+    <button class="icone" id="voirStats" aria-label="Statistiques"><svg viewBox="0 0 24 24"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></button>
+    <button class="icone" id="annuler" aria-label="Annuler la dernière saisie"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11h-4"/></svg></button>
+  </header>
+  <div id="corps">
+    <section>
+      <div id="marqueur"></div>
+      <div id="tour" style="margin-top:9px"></div>
+      <div id="message" aria-live="polite"></div>
+    </section>
+    <section id="saisie">
+      <div class="segments" id="mode"><button data-v="cible">Cible</button><button data-v="total">Total</button></div>
+      <div id="zoneCible"><canvas id="cible" role="img" aria-label="Cible. Avec un lecteur d'écran, utilisez l'onglet Total."></canvas></div>
+      <button class="gros" id="manque">Manqué</button>
+      <div id="clavier" hidden>
+        <div id="affiche"><b></b><small></small></div>
+        <div id="rapides"></div>
+        <div id="touches"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="loupe" hidden><canvas></canvas><b></b></div>
+<dialog id="feuille" tabindex="-1"></dialog>
+
+<script src="moteur.js"></script>
+<script>
+"use strict";
+const VERSION = "0.1";
+const M = Moteur, $ = id => document.getElementById(id);
+
+/* Sauvegarde sur l'appareil */
+const lire = (cle, defaut) => { try { return JSON.parse(localStorage.getItem("flechettes." + cle)) ?? defaut; } catch { return defaut; } };
+const sauver = (cle, v) => { try { localStorage.setItem("flechettes." + cle, JSON.stringify(v)); } catch {} };
+let reglages = { depart: 501, entreeDouble: false, sortieDouble: true, manches: 1, ...lire("reglages", {}) };
+let joueurs = lire("joueurs", ["Joueur 1", "Joueur 2"]);
+let annonces = lire("annonces", false), mode = lire("mode", "cible");
+let partie = lire("partie", null), etat = partie && M.calculer(partie);
+let saisie = "";
+
+/* Petit fabricant d'éléments (les noms des joueurs passent toujours en texte, jamais en HTML) */
+function el(balise, attributs = {}, ...enfants) {
+  const n = document.createElement(balise);
+  for (const [k, v] of Object.entries(attributs)) {
+    if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k === "class") n.className = v; else if (v !== null) n.setAttribute(k, v);
+  }
+  n.append(...enfants);
+  return n;
+}
+const vider = (n, ...e) => { n.replaceChildren(...e); };
+const moyenne = f => (f.nb ? f.points / f.nb * 3 : 0).toLocaleString("fr-CA", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/* ---------- Accueil ---------- */
+const enCours = () => partie && partie.evenements.length > 0 && etat.gagnantPartie === null;
+function accueil() {
+  $("reprise").hidden = !enCours();
+  if (enCours()) $("repriseInfo").textContent = partie.reglages.depart + " · " + partie.joueurs.join(", ");
+  for (const b of $("depart").children) b.setAttribute("aria-pressed", +b.dataset.v === reglages.depart);
+  $("entreeDouble").checked = reglages.entreeDouble;
+  $("sortieDouble").checked = reglages.sortieDouble;
+  $("annonces").checked = annonces;
+  $("nbManches").textContent = reglages.manches;
+  $("moins").disabled = reglages.manches <= 1; $("plus").disabled = reglages.manches >= 10;
+  listeJoueurs();
+}
+function listeJoueurs() {
+  const rangs = joueurs.map((nom, i) => {
+    const champ = el("input", { type: "text", "aria-label": "Nom du joueur " + (i + 1), placeholder: "Joueur " + (i + 1),
+      autocomplete: "off", autocapitalize: "words", spellcheck: "false", maxlength: "20", enterkeyhint: "done",
+      oninput: ev => { joueurs[i] = ev.target.value; sauver("joueurs", joueurs); },
+      onfocus: ev => ev.target.select(), onkeydown: ev => { if (ev.key === "Enter") ev.target.blur(); } });
+    champ.value = nom;
+    const r = el("div", { class: "rang" }, champ);
+    if (i > 0) r.append(boutonIcone("Monter " + nom, "M12 19V5M6 11l6-6 6 6", () => { joueurs.splice(i - 1, 0, joueurs.splice(i, 1)[0]); majJoueurs(); }));
+    if (joueurs.length > 1) r.append(boutonIcone("Retirer " + nom, "M6 6l12 12M18 6L6 18", () => { joueurs.splice(i, 1); majJoueurs(); }));
+    return r;
+  });
+  if (joueurs.length < 8) rangs.push(el("button", { class: "rang vert", onclick: () => {
+    let n = joueurs.length + 1; while (joueurs.includes("Joueur " + n)) n++;
+    joueurs.push("Joueur " + n); majJoueurs(); } }, "+  Ajouter un joueur"));
+  vider($("joueurs"), ...rangs);
+}
+function majJoueurs() { sauver("joueurs", joueurs); listeJoueurs(); }
+function boutonIcone(nom, trace, action) {
+  const b = el("button", { class: "icone", "aria-label": nom, onclick: action });
+  b.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + trace + '"/></svg>';   // tracés fixes du code
+  return b;
+}
+function regler(k, v) { reglages[k] = v; sauver("reglages", reglages); accueil(); }
+$("depart").onclick = e => { if (e.target.dataset.v) regler("depart", +e.target.dataset.v); };
+$("entreeDouble").onchange = e => regler("entreeDouble", e.target.checked);
+$("sortieDouble").onchange = e => regler("sortieDouble", e.target.checked);
+$("moins").onclick = () => regler("manches", Math.max(1, reglages.manches - 1));
+$("plus").onclick = () => regler("manches", Math.min(10, reglages.manches + 1));
+$("annonces").onchange = e => { annonces = e.target.checked; sauver("annonces", annonces); if (annonces) dire("Annonces activées"); };
+$("reprendre").onclick = () => ouvrir();
+$("nouvelle").onclick = () => {
+  if (!enCours()) return nouvelle();
+  feuille("La partie en cours sera effacée.", [
+    ["Commencer une nouvelle partie", nouvelle, "danger"], ["Garder ma partie", () => {}, ""]]);
+};
+function nouvelle() {
+  joueurs = joueurs.map((n, i) => n.trim() || "Joueur " + (i + 1)); sauver("joueurs", joueurs);
+  poser({ joueurs: [...joueurs], reglages: { ...reglages }, premier: 0, evenements: [] });
+  ouvrir();
+}
+
+/* ---------- Partie ---------- */
+function poser(p) { partie = p; etat = M.calculer(p); sauver("partie", p); }
+function ouvrir() {
+  saisie = ""; $("accueil").hidden = true; $("partie").hidden = false; window.scrollTo(0, 0);
+  dessinerPartie(); eveil(true);
+}
+function fermer() { feuilleFermer(); $("partie").hidden = true; $("accueil").hidden = false; eveil(false); accueil(); }
+function jouer(ev) {
+  const avant = partie.evenements.length;
+  poser({ ...partie, evenements: [...partie.evenements, ev] });
+  saisie = "";
+  if (navigator.vibrate && partie.evenements.length > avant) navigator.vibrate(etat.enCours.length === 0 && etat.dernierTour?.brule ? [60, 60, 60] : 15);
+  if (etat.enCours.length === 0) annoncer();
+  dessinerPartie();
+}
+function annulerDernier() {
+  if (!partie.evenements.length) return;
+  poser({ ...partie, evenements: partie.evenements.slice(0, -1) });
+  saisie = ""; dessinerPartie();
+}
+function revanche() {
+  poser({ ...partie, premier: (partie.premier + 1) % partie.joueurs.length, evenements: [] });
+}
+const conseil = () => {
+  const f = etat.fiches[etat.actif];
+  return f.ouvert && etat.gagnantManche === null ? M.conseil(f.reste, etat.flechesRestantes, partie.reglages.sortieDouble) : null;
+};
+
+function dessinerPartie() {
+  const p = partie, e = etat, nb = p.joueurs.length;
+  $("titre").textContent = p.reglages.depart + (p.reglages.manches > 1 ? " · Manche " + e.manche : "");
+  $("annuler").disabled = !p.evenements.length;
+  const m = $("marqueur");
+  m.className = nb > 2 ? "serre" : "";
+  m.style.gridTemplateColumns = "repeat(" + (nb <= 3 ? nb : nb === 4 ? 2 : 4) + ", minmax(0, 1fr))";
+  vider(m, ...p.joueurs.map((nom, i) => {
+    const f = e.fiches[i];
+    return el("div", { class: "joueur" + (i === e.actif ? " actif" : ""), "aria-current": i === e.actif ? "true" : null },
+      el("div", {}, nom), ...(p.reglages.manches > 1 ? [el("em", { "aria-label": "Manches gagnées : " + f.manches }, String(f.manches))] : []), el("b", {}, String(f.reste)), el("small", {}, "Moyenne " + moyenne(f)));
+  }));
+  vider($("tour"), ...[0, 1, 2].map(i => el("span", {}, e.enCours[i] ? M.court(e.enCours[i]) : "")), el("span", {}, "= " + e.pointsEnCours));
+
+  const msg = $("message"), c = conseil(), t = e.dernierTour, debut = !e.enCours.length;
+  msg.className = "";
+  if (t && t.brule && debut) { msg.className = "brule"; msg.textContent = p.joueurs[e.dernierJoueur] + " : brûlé, reste à " + e.fiches[e.dernierJoueur].reste; }
+  else if (!e.fiches[e.actif].ouvert) msg.textContent = "Il faut un double pour commencer";
+  else if (c) { msg.className = "fin"; msg.textContent = "Pour finir : " + c.map(M.court).join("  "); }
+  else if (t && debut) msg.textContent = p.joueurs[e.dernierJoueur] + " : " + t.points + " points";
+  else msg.textContent = "Au tour de " + p.joueurs[e.actif];
+
+  for (const b of $("mode").children) b.setAttribute("aria-pressed", b.dataset.v === mode);
+  const cible = mode === "cible";
+  $("zoneCible").hidden = $("manque").hidden = !cible; $("clavier").hidden = cible;
+  if (cible) dimensionner(); else afficher();
+  if (e.gagnantManche !== null) feuilleFin();
+}
+$("retour").onclick = fermer;
+$("annuler").onclick = annulerDernier;
+$("manque").onclick = () => jouer({ t: "f", s: 0, m: 1 });
+$("mode").onclick = ev => {
+  const v = ev.target.dataset.v; if (!v || v === mode) return;
+  saisie = "";
+  if (v === "total" && etat.enCours.length) {   // le tour commencé sur la cible passe au clavier
+    const somme = etat.pointsEnCours;
+    poser({ ...partie, evenements: partie.evenements.slice(0, -etat.enCours.length) });
+    saisie = somme > 0 ? String(somme) : "";
+  }
+  mode = v; sauver("mode", mode); dessinerPartie();
+};
+
+/* ---------- Clavier ---------- */
+for (const n of [26, 41, 45, 60, 85, 100]) $("rapides").append(el("button", { onclick: () => { saisie = String(n); afficher(); } }, String(n)));
+const touche = n => () => { const s = (saisie === "0" ? "" : saisie) + n; if (+s <= 180) { saisie = s; afficher(); } };
+for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9]) $("touches").append(el("button", { onclick: touche(n) }, String(n)));
+const effacer = () => { saisie = saisie.slice(0, -1); afficher(); };
+{
+  const b = boutonIcone("Effacer", "M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5", effacer); b.className = "";
+  const ok = boutonIcone("Valider le tour", "M5 13l5 5L19 7", valider); ok.className = "plein"; ok.id = "valider";
+  $("touches").append(b, el("button", { onclick: touche(0) }, "0"), ok);
+}
+function afficher() {
+  const n = +saisie, r = etat.resteDebut, possible = M.totaux.has(n);
+  const [gros, petit] = $("affiche").children;
+  gros.textContent = saisie || "0"; gros.style.opacity = saisie ? 1 : .4;
+  petit.className = possible && n <= r ? "" : "mal";
+  petit.textContent = !saisie ? "Total des 3 flèches" : !possible ? "Impossible avec 3 flèches" : n <= r ? "Restera " + (r - n) : "Dépassé : brûlé";
+  $("valider").disabled = !possible;
+}
+function valider() {
+  const n = +saisie, r = etat.resteDebut, dbl = partie.reglages.sortieDouble;
+  if (!M.totaux.has(n)) return;
+  const fins = [1, 2, 3].filter(i => M.conseil(r, i, dbl));
+  if (n !== r || !fins.length) return jouer({ t: "t", p: n, n: null });
+  const choix = fins.map(i => [i === 1 ? "1re flèche" : i + "e flèche", () => jouer({ t: "t", p: n, n: i }), ""]);
+  if (dbl) choix.push(["Pas sur un double (brûlé)", () => jouer({ t: "t", p: n, n: null }), "danger"]);
+  choix.push(["Corriger", () => {}, ""]);
+  feuille(dbl ? "Fini sur un double, avec quelle flèche\u00a0?" : "Fini avec quelle flèche\u00a0?", choix);
+}
+document.addEventListener("keydown", ev => {   // clavier d'ordinateur
+  if ($("partie").hidden || mode !== "total" || $("feuille").open || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  if (/^[0-9]$/.test(ev.key)) touche(ev.key)();
+  else if (ev.key === "Backspace") effacer();
+  else if (ev.key === "Enter" && saisie) { ev.preventDefault(); valider(); }
+});
+
+/* ---------- Cible ---------- */
+const ORDRE = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+const R = { bull: .115, r25: .23, t1: .48, t2: .66, d1: .82, bord: 1.14 };   // anneaux élargis pour le doigt
+const toile = $("cible"), loupe = $("loupe"), toileLoupe = loupe.querySelector("canvas");
+let cote = 0, visee = null, doigt = null;
+
+function zone(x, y) {
+  const r = cote / 2 / R.bord, dx = x - cote / 2, dy = y - cote / 2, d = Math.hypot(dx, dy) / r;
+  if (d > 1) return null;
+  if (d <= R.bull) return M.F(25, 2);
+  if (d <= R.r25) return M.F(25, 1);
+  const a = (Math.atan2(dx, -dy) * 180 / Math.PI + 369) % 360;
+  return M.F(ORDRE[Math.min(Math.floor(a / 18), 19)], d >= R.d1 ? 2 : d >= R.t1 && d < R.t2 ? 3 : 1);
+}
+function peindre(ctx, cx, cy, r) {
+  const noir = "#212121", creme = "#f2e3c2", rouge = "#cc2126", vert = "#0d7a45";
+  const conseille = visee ? null : conseil()?.[0];
+  const memes = (a, s, m) => a && a.s === s && a.m === m;
+  const disque = k => { ctx.beginPath(); ctx.arc(cx, cy, r * k, 0, 7); };
+  const part = (i, a, b) => {
+    const d = (i * 18 - 99) * Math.PI / 180, f = (i * 18 - 81) * Math.PI / 180;
+    ctx.beginPath(); ctx.arc(cx, cy, r * b, d, f); ctx.arc(cx, cy, r * a, f, d, true); ctx.closePath();
+  };
+  const contours = [];
+  const remplir = (tracer, s, m, couleur) => {
+    tracer(); ctx.fillStyle = memes(visee, s, m) ? "#ffd60a" : couleur; ctx.fill();
+    ctx.lineWidth = .75; ctx.strokeStyle = "#a6a6a6"; ctx.stroke();
+    if (memes(conseille, s, m)) contours.push(tracer);
+  };
+  disque(R.bord); ctx.fillStyle = "#000"; ctx.fill();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "700 " + r * .1 + "px -apple-system, system-ui, sans-serif";
+  ORDRE.forEach((s, i) => {
+    const p = i % 2 === 0;
+    remplir(() => part(i, R.r25, R.t1), s, 1, p ? noir : creme);
+    remplir(() => part(i, R.t2, R.d1), s, 1, p ? noir : creme);
+    remplir(() => part(i, R.t1, R.t2), s, 3, p ? rouge : vert);
+    remplir(() => part(i, R.d1, 1), s, 2, p ? rouge : vert);
+    const a = i * 18 * Math.PI / 180;
+    ctx.fillStyle = "#fff"; ctx.fillText(s, cx + Math.sin(a) * r * 1.07, cy - Math.cos(a) * r * 1.07);
+  });
+  remplir(() => disque(R.r25), 25, 1, vert);
+  remplir(() => disque(R.bull), 25, 2, rouge);
+  for (const t of contours) { t(); ctx.lineWidth = 3; ctx.strokeStyle = "#ffd60a"; ctx.stroke(); }
+}
+function preparer(c, taille) {
+  const k = window.devicePixelRatio || 1, px = Math.round(taille * k);
+  if (c.width !== px) { c.width = c.height = px; }
+  const ctx = c.getContext("2d"); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, taille, taille);
+  return ctx;
+}
+function dimensionner() {
+  const z = $("zoneCible"); if (z.hidden || $("partie").hidden) return;
+  cote = Math.max(120, Math.floor(Math.min(z.clientWidth, z.clientHeight)));
+  toile.style.width = toile.style.height = cote + "px";
+  peindre(preparer(toile, cote), cote / 2, cote / 2, cote / 2 / R.bord);
+}
+new ResizeObserver(dimensionner).observe($("zoneCible"));
+
+function viser(ev) {
+  const b = toile.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+  visee = zone(x, y);
+  peindre(preparer(toile, cote), cote / 2, cote / 2, cote / 2 / R.bord);
+  loupe.hidden = !visee || ev.pointerType === "mouse";   // à la souris, rien ne cache la cible
+  if (loupe.hidden) return;
+  const T = 170, Z = 2.2, ctx = preparer(toileLoupe, T);
+  peindre(ctx, T / 2 + (cote / 2 - x) * Z, T / 2 + (cote / 2 - y) * Z, cote / 2 / R.bord * Z);
+  ctx.beginPath(); ctx.arc(T / 2, T / 2, 5, 0, 7); ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#000"; ctx.stroke();
+  loupe.querySelector("b").textContent = M.court(visee) + " · " + M.valeur(visee);
+  let lx = ev.clientX - T / 2, ly = ev.clientY - 150 - T / 2;
+  if (ly < 30) { ly = Math.max(30, ev.clientY - T / 2); lx += ev.clientX < innerWidth / 2 ? 150 : -150; }   // pas de place en haut : à côté
+  lx = Math.min(Math.max(lx, 4), innerWidth - T - 4);
+  loupe.style.transform = "translate(" + lx + "px," + ly + "px)";
+}
+function lacher(ev, compte) {
+  if (doigt !== ev.pointerId) return;
+  if (compte) viser(ev);
+  const f = visee; doigt = null; visee = null; loupe.hidden = true;
+  if (compte && f) jouer({ t: "f", s: f.s, m: f.m }); else dimensionner();
+}
+toile.addEventListener("pointerdown", ev => {
+  if (doigt !== null || ev.button) return;
+  ev.preventDefault(); doigt = ev.pointerId; try { toile.setPointerCapture(doigt); } catch {} viser(ev);
+});
+toile.addEventListener("pointermove", ev => { if (doigt === ev.pointerId) viser(ev); });
+toile.addEventListener("pointerup", ev => lacher(ev, true));
+toile.addEventListener("pointercancel", ev => lacher(ev, false));
+toile.addEventListener("contextmenu", ev => ev.preventDefault());
+toile.addEventListener("touchstart", ev => ev.preventDefault(), { passive: false });   // iPhone : pas de loupe de texte ni de zoom
+
+/* ---------- Feuilles ---------- */
+let obligatoire = false;
+function feuilleFermer() { obligatoire = false; if ($("feuille").open) $("feuille").close(); }
+function montrer(...contenu) { vider($("feuille"), ...contenu); if (!$("feuille").open) $("feuille").showModal(); $("feuille").focus(); $("feuille").scrollTop = 0; }
+function boutons(choix) {
+  return el("div", { class: "boutons" }, ...choix.map(([nom, action, genre]) =>
+    el("button", { class: "gros " + genre, onclick: () => { feuilleFermer(); action(); } }, nom)));
+}
+function feuille(titre, choix) { obligatoire = false; montrer(el("h2", {}, titre), boutons(choix)); }
+$("feuille").addEventListener("cancel", ev => { if (obligatoire) ev.preventDefault(); });
+$("feuille").addEventListener("click", ev => { if (ev.target === $("feuille") && !obligatoire) feuilleFermer(); });
+function stats() {
+  return partie.joueurs.flatMap((nom, i) => {
+    const f = etat.fiches[i], l = [["Moyenne (3 flèches)", moyenne(f)], ["Flèches lancées", f.nb], ["Meilleur tour", f.meilleur],
+      ["Tours de 100 et plus", f.nb100], ["180", f.nb180]];
+    if (partie.reglages.manches > 1) l.unshift(["Manches gagnées", f.manches]);
+    if (f.fin) l.push(["Meilleure fin", f.fin]);
+    return [el("h3", {}, nom), el("div", { class: "liste" }, ...l.map(([k, v]) => el("div", { class: "rang" }, el("span", {}, k), el("small", {}, String(v)))))];
+  });
+}
+$("voirStats").onclick = () => { obligatoire = false; montrer(el("h2", {}, "Statistiques"), ...stats(), boutons([["OK", () => {}, "plein"]])); };
+function feuilleFin() {
+  const finie = etat.gagnantPartie !== null;
+  const t = el("div", { class: "trophee" });
+  t.innerHTML = '<svg viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.500 5M17 6h3c0 3-1 5-3.500 5M12 15v4M8 20h8"/></svg>';
+  t.append(el("b", {}, partie.joueurs[etat.gagnantManche]), el("span", {}, finie ? "gagne la partie !" : "gagne la manche " + etat.manche));
+  montrer(t, boutons(finie
+    ? [["Revanche", () => { revanche(); dessinerPartie(); }, "plein"], ["Terminer", fermer, ""], ["Annuler la dernière saisie", annulerDernier, ""]]
+    : [["Manche suivante", () => jouer({ t: "s" }), "plein"], ["Annuler la dernière saisie", annulerDernier, ""]]), ...stats());
+  obligatoire = true;
+}
+
+/* ---------- Voix, écran allumé, hors ligne ---------- */
+function dire(texte) {
+  if (!("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(texte); u.lang = "fr-CA";
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function annoncer() {
+  const t = etat.dernierTour; if (!annonces || !t) return;
+  let s = t.brule ? "Brûlé" : String(t.points);
+  if (etat.gagnantPartie !== null) s += ". " + partie.joueurs[etat.gagnantPartie] + " gagne la partie !";
+  else if (etat.gagnantManche !== null) s += ". Manche à " + partie.joueurs[etat.gagnantManche];
+  else if (M.conseil(etat.fiches[etat.actif].reste, 3, partie.reglages.sortieDouble)) s += ". " + partie.joueurs[etat.actif] + ", reste " + etat.fiches[etat.actif].reste;
+  dire(s);
+}
+let verrou = null;
+async function eveil(oui) {
+  try {
+    if (oui && navigator.wakeLock && !document.hidden) verrou = await navigator.wakeLock.request("screen");
+    else if (verrou) { await verrou.release(); verrou = null; }
+  } catch {}
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("partie").hidden) eveil(true); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+if (!matchMedia("(display-mode: standalone)").matches && !navigator.standalone && matchMedia("(pointer: coarse)").matches) {
+  const pomme = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
+  $("astuce").textContent = "Pour avoir l'icône et jouer sans internet : " + (pomme ? "Partager, puis « Sur l'écran d'accueil »." : "menu du navigateur, puis « Installer » ou « Ajouter à l'écran d'accueil ».");
+  $("astuce").hidden = false;
+}
+$("version").textContent = VERSION;
+accueil();
+</script>
+</body>
+</html>
