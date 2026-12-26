@@ -1,6 +1,6 @@
 // Hors ligne : tout est gardé sur l'appareil à la première visite.
 // Le numéro est remplacé par Outils/publier-web.sh à chaque publication ; la nouvelle version sert à l'ouverture suivante.
-const CACHE = "flechettes-0.1-20261225204650";
+const CACHE = "flechettes-0.2-20261225204841";
 const FICHIERS = ["./", "index.html", "moteur.js", "manifest.webmanifest", "icone-180.png", "icone-192.png", "icone-512.png"];
 
 self.addEventListener("install", e => e.waitUntil(

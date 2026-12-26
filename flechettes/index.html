@@ -83,6 +83,7 @@ input[type=checkbox]:checked::after { transform: translateX(22px); }
 .serre .joueur b { font-size: 27px; }
 .serre .joueur div { font-size: 13px; }
 .serre .joueur small { display: none; }
+.serre .joueur em { position: static; display: inline-block; }
 #tour { display: flex; gap: 8px; font-weight: 600; margin-bottom: 5px; }
 #tour span { flex: 1; background: var(--creux); border-radius: 8px; height: 34px; display: grid; place-items: center; }
 #tour span:last-child { background: none; justify-items: end; }
@@ -196,7 +197,7 @@ dialog .rang { min-height: 42px; }
 <script src="moteur.js"></script>
 <script>
 "use strict";
-const VERSION = "0.1";
+const VERSION = "0.2";
 const M = Moteur, $ = id => document.getElementById(id);
 
 /* Sauvegarde sur l'appareil */
